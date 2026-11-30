@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="Project.Api/Project.Api.csproj" />
+  <Project Path="Project.Api.Hosting/Project.Api.Hosting.csproj" />
   <Project Path="Project.Contracts/Project.Contracts.csproj" />
   <Project Path="Project.Auditing.EntityFrameworkCore/Project.Auditing.EntityFrameworkCore.csproj" />
   <Project Path="Project.Persistence/Project.Persistence.csproj" />

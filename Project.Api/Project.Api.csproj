@@ -11,7 +11,7 @@
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
     <ProjectReference Include="../Project.Persistence.PostgreSql/Project.Persistence.PostgreSql.csproj" />
-    <PackageReference Include="Swashbuckle.AspNetCore" Version="10.3.1" />
+    <ProjectReference Include="../Project.Api.Hosting/Project.Api.Hosting.csproj" />
     <ProjectReference Include="../Project.Contracts/Project.Contracts.csproj" />
   </ItemGroup>
 </Project>
