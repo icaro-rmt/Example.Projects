@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Project.Api.Models;
 using Project.Auditing.EntityFrameworkCore;
 using Project.Persistence.Models;
 

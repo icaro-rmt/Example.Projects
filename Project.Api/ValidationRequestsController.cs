@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
-using Project.Api.Models;
 using Project.Contracts;
 using Project.Persistence;
+using Project.Persistence.Models;
 
 namespace Project.Api;
 

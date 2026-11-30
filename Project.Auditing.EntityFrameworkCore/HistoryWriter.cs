@@ -13,6 +13,7 @@ internal static class HistoryWriter
         var key = SourceKey(source);
         if (entry.Property(key.Name).IsTemporary)
             throw new InvalidOperationException($"Audit history requires a final key for {source.ClrType.Name}.");
+        
         var values = entry.State == EntityState.Deleted ? entry.OriginalValues : entry.CurrentValues;
         var snapshot = values.Properties
             .Select(property => (Property: property, Column: property.GetColumnName(sourceTable)))
@@ -30,7 +31,9 @@ internal static class HistoryWriter
             .ToArray();
 
         if (changes.Length == 0)
+        {
             return;
+        }
 
         var timestamp = clock.GetUtcNow().UtcDateTime;
         foreach (var change in changes)
@@ -43,6 +46,8 @@ internal static class HistoryWriter
     internal static void DetachHistory(List<EntityEntry> snapshots)
     {
         foreach (var snapshot in snapshots)
+        {
             snapshot.State = EntityState.Detached;
+        }
     }
 }

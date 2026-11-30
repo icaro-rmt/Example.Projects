@@ -18,6 +18,7 @@ internal static class ApiConfigurationExtensions
             ?? throw new InvalidOperationException("ConnectionStrings:ProcessDatabase is required.");
 
         services.AddProjectPersistence(databaseProvider, connectionString);
+
         return services.AddProjectApi(ApiTitle, options =>
         {
             options.OperationFilter<UnexpectedErrorExampleFilter>();
