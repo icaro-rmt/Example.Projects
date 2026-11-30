@@ -1,7 +1,8 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using NB.Omc.Cubo.Contracts;
 
-namespace NB.Omc.Cubo.Contracts;
+namespace Project.Contracts;
 
 public static class ApiResponseFactory
 {

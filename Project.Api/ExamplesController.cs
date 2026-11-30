@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using NB.Omc.Cubo.Contracts;
+using Project.Contracts;
 
 namespace Project.Api;
 

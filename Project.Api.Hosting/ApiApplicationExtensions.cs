@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using NB.Omc.Cubo.Contracts;
+using Project.Contracts;
 
 namespace Project.Api.Hosting;
 

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Microsoft.OpenApi;
 using NB.Omc.Cubo.Contracts;
+using Project.Contracts;
 using Swashbuckle.AspNetCore.SwaggerGen;
 
 namespace Project.Api;
