@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Mvc;
-using NB.Omc.Cubo.Contracts;
 using Project.Api.Models;
 using Project.Contracts;
 using Project.Persistence;

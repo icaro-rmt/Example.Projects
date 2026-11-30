@@ -4,9 +4,8 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Project.Contracts;
 
-namespace NB.Omc.Cubo.Contracts;
+namespace Project.Contracts;
 
 public static class ApiCorrelationContext
 {

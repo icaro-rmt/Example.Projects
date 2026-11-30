@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
-using NB.Omc.Cubo.Contracts;
 using Project.Contracts;
 using Swashbuckle.AspNetCore.SwaggerGen;
 

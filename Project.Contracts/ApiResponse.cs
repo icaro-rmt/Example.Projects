@@ -1,6 +1,4 @@
-using Project.Contracts;
-
-namespace NB.Omc.Cubo.Contracts;
+namespace Project.Contracts;
 
 public sealed class ApiResponse<T>
 {
