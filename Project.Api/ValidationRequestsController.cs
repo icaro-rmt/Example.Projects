@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using NB.Omc.Cubo.Contracts;
-using Project.Api.DbContexts;
 using Project.Api.Models;
+using Project.Persistence;
 
 namespace Project.Api;
 

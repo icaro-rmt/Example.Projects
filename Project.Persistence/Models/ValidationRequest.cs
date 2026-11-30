@@ -1,3 +1,5 @@
+using Project.Auditing.EntityFrameworkCore;
+
 namespace Project.Api.Models;
 
 public class ValidationRequest : IAuditing

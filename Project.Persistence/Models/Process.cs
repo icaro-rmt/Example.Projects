@@ -1,4 +1,6 @@
-namespace Project.Api.Models;
+using Project.Auditing.EntityFrameworkCore;
+
+namespace Project.Persistence.Models;
 
 public class Process : IAuditing
 {

@@ -5,15 +5,15 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
-using Project.Api.DbContexts;
+using Project.Persistence;
 
 #nullable disable
 
 namespace Project.Api.Migrations
 {
     [DbContext(typeof(DbContextProject))]
-    [Migration("20261123162813_ValidationRequestModel")]
-    partial class ValidationRequestModel
+    [Migration("20261127155020_InitialMigration")]
+    partial class InitialMigration
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -31,12 +31,11 @@ namespace Project.Api.Migrations
             modelBuilder.HasSequence("ValidationRequestId")
                 .IncrementsBy(10);
 
-            modelBuilder.Entity("Project.Api.Models.HistoryProcess", b =>
+            modelBuilder.Entity("Process_History", b =>
                 {
                     b.Property<long>("HistoryId")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint")
-                        .HasColumnName("HistoryProcessId");
+                        .HasColumnType("bigint");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("HistoryId"));
 
@@ -66,7 +65,10 @@ namespace Project.Api.Migrations
                     b.Property<int>("CreationUserId")
                         .HasColumnType("integer");
 
-                    b.Property<int>("ProcessId")
+                    b.Property<DateTime>("HistoryCreationDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Id")
                         .HasColumnType("integer");
 
                     b.Property<int>("ProcessStatusId")
@@ -83,7 +85,7 @@ namespace Project.Api.Migrations
 
                     b.HasKey("HistoryId");
 
-                    b.HasIndex("ProcessId", "HistoryId");
+                    b.HasIndex("Id", "HistoryId");
 
                     b.ToTable("Process_History", (string)null);
                 });
@@ -168,7 +170,7 @@ namespace Project.Api.Migrations
                     b.ToTable("ValidationRequests");
                 });
 
-            modelBuilder.Entity("Project.Api.Models.ValidationRequestHistory", b =>
+            modelBuilder.Entity("ValidationRequest_History", b =>
                 {
                     b.Property<long>("HistoryId")
                         .ValueGeneratedOnAdd()
@@ -186,20 +188,23 @@ namespace Project.Api.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<DateTime>("HistoryCreationDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("Id")
+                        .HasColumnType("bigint");
+
                     b.Property<DateTime>("UpdateDate")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("UpdateUser")
                         .HasColumnType("integer");
 
-                    b.Property<long>("ValidationRequestId")
-                        .HasColumnType("bigint");
-
                     b.HasKey("HistoryId");
 
-                    b.HasIndex("ValidationRequestId", "HistoryId");
+                    b.HasIndex("Id", "HistoryId");
 
-                    b.ToTable("ValidationRequests_History");
+                    b.ToTable("ValidationRequest_History", (string)null);
                 });
 #pragma warning restore 612, 618
         }

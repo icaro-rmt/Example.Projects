@@ -1,14 +1,20 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using NB.Omc.Cubo.Contracts;
 using Project.Api;
-using Project.Api.DbContexts;
+using Project.Persistence;
+using Project.Persistence.PostgreSql;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddDbContext<DbContextProject>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("ProcessDatabase")));
+var providerName = builder.Configuration["Database:Provider"] ?? "PostgreSql";
+IDatabaseProvider databaseProvider = providerName.Equals("PostgreSql", StringComparison.OrdinalIgnoreCase)
+    ? new PostgreSqlDatabaseProvider()
+    : throw new InvalidOperationException($"Unsupported database provider '{providerName}'.");
+var connectionString = builder.Configuration.GetConnectionString("ProcessDatabase")
+    ?? throw new InvalidOperationException("ConnectionStrings:ProcessDatabase is required.");
+
+builder.Services.AddProjectPersistence(databaseProvider, connectionString);
 
 builder.Services.AddApiCorrelation();
 builder.Services.AddSwaggerGen(options =>
