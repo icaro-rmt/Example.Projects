@@ -1,8 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Project.Auditing.EntityFrameworkCore.History;
 
-namespace Project.Auditing.EntityFrameworkCore;
+namespace Project.Auditing.EntityFrameworkCore.DbContexts;
 
 public abstract class AuditedDbContext(DbContextOptions options, TimeProvider timeProvider) : DbContext(options)
 {
@@ -11,12 +12,13 @@ public abstract class AuditedDbContext(DbContextOptions options, TimeProvider ti
 
     // <summary>
     // Gets the history of a given entity.
-    //Param name="TEntity">The type of the entity that needs the following constraints:
+    // Param name="TEntity">The type of the entity that needs the following constraints:
     //- Is a class;
     //- Implements IAuditing;
-    //- Has a parameterless constructor</typeparam
+    //- Has a parameterless constructor
     // </summary>
-    public Task<TEntity[]> GetHistoryAsync<TEntity, TKey>(TKey id, CancellationToken cancellationToken = default) where TEntity : class, IAuditing, new ()
+    public Task<TEntity[]> GetHistoryAsync<TEntity, TKey>(TKey id, CancellationToken cancellationToken = default)
+        where TEntity : class, IAuditing, new ()
     {
         return HistoryReader.GetHistoryAsync<TEntity, TKey>(this, id, cancellationToken);
     }        

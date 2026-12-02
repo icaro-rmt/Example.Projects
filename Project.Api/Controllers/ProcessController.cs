@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
-using Project.Contracts;
+using Project.Contracts.ApiResponse;
 using Project.Persistence;
 using Project.Persistence.Models;
 
-namespace Project.Api;
+namespace Project.Api.Controllers;
 
 
 [ApiController]

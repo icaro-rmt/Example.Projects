@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using Project.Auditing.EntityFrameworkCore;
+using Project.Auditing.EntityFrameworkCore.DbContexts;
 using Project.Persistence.Models;
 
 namespace Project.Persistence;

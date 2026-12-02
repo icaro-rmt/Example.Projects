@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Project.Contracts;
+using Project.Contracts.ApiResponse;
 using Swashbuckle.AspNetCore.SwaggerGen;
 
 namespace Project.Api.Hosting;

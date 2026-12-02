@@ -2,7 +2,7 @@ using Project.Api.Hosting;
 using Project.Persistence;
 using Project.Persistence.PostgreSql;
 
-namespace Project.Api;
+namespace Project.Api.Extensions;
 
 internal static class ApiConfigurationExtensions
 {

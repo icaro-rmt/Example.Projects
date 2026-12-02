@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 
-namespace Project.Contracts;
+namespace Project.Contracts.ApiResponse;
 
 public static class ApiResponseFactory
 {

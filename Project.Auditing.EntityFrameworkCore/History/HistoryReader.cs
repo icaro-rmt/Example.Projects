@@ -2,9 +2,9 @@ using System.Linq.Expressions;
 using System.Reflection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
-using static Project.Auditing.EntityFrameworkCore.HistoryModel;
+using static Project.Auditing.EntityFrameworkCore.History.HistoryModel;
 
-namespace Project.Auditing.EntityFrameworkCore;
+namespace Project.Auditing.EntityFrameworkCore.History;
 
 internal static class HistoryReader
 {

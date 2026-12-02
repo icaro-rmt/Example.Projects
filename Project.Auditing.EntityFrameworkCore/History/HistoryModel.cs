@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Project.Auditing.EntityFrameworkCore;
+namespace Project.Auditing.EntityFrameworkCore.History;
 
 internal static class HistoryModel
 {

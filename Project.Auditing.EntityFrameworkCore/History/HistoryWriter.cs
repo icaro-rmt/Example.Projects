@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore;
-using static Project.Auditing.EntityFrameworkCore.HistoryModel;
+using static Project.Auditing.EntityFrameworkCore.History.HistoryModel;
 
-namespace Project.Auditing.EntityFrameworkCore;
+namespace Project.Auditing.EntityFrameworkCore.History;
 
 internal static class HistoryWriter
 {

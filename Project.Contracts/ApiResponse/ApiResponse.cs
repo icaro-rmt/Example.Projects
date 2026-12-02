@@ -1,4 +1,4 @@
-namespace Project.Contracts;
+namespace Project.Contracts.ApiResponse;
 
 public sealed class ApiResponse<T>
 {
