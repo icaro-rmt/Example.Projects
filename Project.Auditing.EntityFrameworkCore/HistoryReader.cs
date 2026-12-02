@@ -46,6 +46,7 @@ internal static class HistoryReader
 
             var value = Expression.Call(typeof(EF), nameof(EF.Property), [property.ClrType],
                 row, Expression.Constant(column));
+
             bindings.Add(Expression.Bind(member, value));
         }
 

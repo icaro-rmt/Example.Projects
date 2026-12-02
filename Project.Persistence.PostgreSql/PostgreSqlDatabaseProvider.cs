@@ -9,7 +9,7 @@ public sealed class PostgreSqlDatabaseProvider : IDatabaseProvider
         options.UseNpgsql(connectionString, postgres =>
             postgres.MigrationsAssembly(typeof(PostgreSqlDatabaseProvider).Assembly.GetName().Name));
 
-    public void ConfigureSourceKeys(PropertyBuilder<int> processId, PropertyBuilder<long> validationRequestId)
+    public void ConfigureSourceKeys(PropertyBuilder<long> processId, PropertyBuilder<long> validationRequestId)
     {
         processId.UseHiLo("ProcessIds");
         validationRequestId.UseHiLo("ValidationRequestId");

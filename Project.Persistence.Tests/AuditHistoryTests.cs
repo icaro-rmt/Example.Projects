@@ -60,7 +60,7 @@ public sealed class AuditHistoryTests
             Id = assignKeys ? 200 : 0, DocumentId = "original",
             CreationDate = clock.Timestamp, UpdateDate = clock.Timestamp
         };
-        Assert.Empty(await db.GetHistoryAsync<Process, int>(process.Id));
+        Assert.Empty(await db.GetHistoryAsync<Process, long>(process.Id));
         await db.AddRangeAsync(process, request);
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
@@ -87,7 +87,7 @@ public sealed class AuditHistoryTests
         process.Comments = "updated";
         request.DocumentId = null!;
         await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
-        Assert.Equal("created", Assert.Single(await db.GetHistoryAsync<Process, int>(process.Id)).Comments);
+        Assert.Equal("created", Assert.Single(await db.GetHistoryAsync<Process, long>(process.Id)).Comments);
         Assert.Equal("original", Assert.Single(await db.GetHistoryAsync<ValidationRequest, long>(request.Id)).DocumentId);
 
         request.DocumentId = "updated";
@@ -95,7 +95,7 @@ public sealed class AuditHistoryTests
         db.RemoveRange(process, request);
         Assert.Equal(4, await db.SaveChangesAsync());
         Assert.Equal(new[] { "created", "updated", "updated" },
-            (await db.GetHistoryAsync<Process, int>(process.Id)).Select(row => row.Comments));
+            (await db.GetHistoryAsync<Process, long>(process.Id)).Select(row => row.Comments));
         Assert.Equal(new[] { "original", "updated", "updated" },
             (await db.GetHistoryAsync<ValidationRequest, long>(request.Id)).Select(row => row.DocumentId));
     }
@@ -117,7 +117,7 @@ public sealed class AuditHistoryTests
         public void ConfigureOptions(DbContextOptionsBuilder options, string connectionString) =>
             options.UseSqlite(connectionString);
 
-        public void ConfigureSourceKeys(PropertyBuilder<int> processId, PropertyBuilder<long> validationRequestId)
+        public void ConfigureSourceKeys(PropertyBuilder<long> processId, PropertyBuilder<long> validationRequestId)
         {
             processId.ValueGeneratedNever();
             validationRequestId.ValueGeneratedNever();

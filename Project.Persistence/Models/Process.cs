@@ -4,7 +4,7 @@ namespace Project.Persistence.Models;
 
 public class Process : IAuditing
 {
-    public int Id { get; set; }
+    public long Id { get; set; }
     public int ProcessTypeId { get; set; }
     public int ProcessStatusId { get; set; }
     public string ClientNIF { get; set; } = null!;
