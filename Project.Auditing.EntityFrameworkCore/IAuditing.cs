@@ -1,7 +1,9 @@
 namespace Project.Auditing.EntityFrameworkCore;
 
 /// <summary>
-/// Represents an auditing interface for entities that need to be audited.
+/// Marks an EF Core entity for automatic snapshots when saved through an audited context.
+/// History uses the entity's mapped scalar columns and requires a single-column primary key
+/// with a final value before saving.
 /// </summary>
 public interface IAuditing
 {

@@ -63,9 +63,9 @@ public sealed class ValidationRequestsController(DbContextProject db) : Controll
         return NoContent();
     }
 
-    [HttpGet("{id:int}/history")]
+    [HttpGet("{id:long}/history")]
     public async Task<ActionResult<ApiResponse<ValidationRequest[]>>> GetHistory(
-        int id, CancellationToken cancellationToken)
+        long id, CancellationToken cancellationToken)
     {
         var history = await db.GetHistoryAsync<ValidationRequest, long>(id, cancellationToken);
 

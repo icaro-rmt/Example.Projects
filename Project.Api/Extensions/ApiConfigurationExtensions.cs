@@ -21,7 +21,6 @@ internal static class ApiConfigurationExtensions
 
         return services.AddProjectApi(ApiTitle, options =>
         {
-            options.OperationFilter<UnexpectedErrorExampleFilter>();
             options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, "Project.Api.xml"));
         });
     }

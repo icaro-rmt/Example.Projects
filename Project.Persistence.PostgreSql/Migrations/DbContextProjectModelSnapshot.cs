@@ -65,8 +65,8 @@ namespace Project.Api.Migrations
                     b.Property<DateTime>("HistoryCreationDate")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int>("Id")
-                        .HasColumnType("integer");
+                    b.Property<long>("Id")
+                        .HasColumnType("bigint");
 
                     b.Property<int>("ProcessStatusId")
                         .HasColumnType("integer");
@@ -87,13 +87,13 @@ namespace Project.Api.Migrations
                     b.ToTable("Process_History", (string)null);
                 });
 
-            modelBuilder.Entity("Project.Api.Models.Process", b =>
+            modelBuilder.Entity("Project.Persistence.Models.Process", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
+                        .HasColumnType("bigint");
 
-                    NpgsqlPropertyBuilderExtensions.UseHiLo(b.Property<int>("Id"), "ProcessIds");
+                    NpgsqlPropertyBuilderExtensions.UseHiLo(b.Property<long>("Id"), "ProcessIds");
 
                     b.Property<string>("ClientCountryCode")
                         .IsRequired()
@@ -138,7 +138,7 @@ namespace Project.Api.Migrations
                     b.ToTable("Processes");
                 });
 
-            modelBuilder.Entity("Project.Api.Models.ValidationRequest", b =>
+            modelBuilder.Entity("Project.Persistence.Models.ValidationRequest", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()

@@ -6,11 +6,15 @@ namespace Project.Auditing.EntityFrameworkCore.History;
 
 internal static class HistoryModel
 {
+    internal const string HistoryIdFieldName = "HistoryId";
+
+    // Keep the EF entity name, SQL table name, and read/write lookups in agreement.
     internal static string HistoryTableNameBuilder(string entityName) => entityName + "_History";
-    internal static string HistoryCreationDateField => "HistoryCreationDate";
-    internal static string HistoryIdFieldName => "HistoryId";
+
+    // Register a history table for each entity that opts into auditing.
     internal static void Configure(ModelBuilder modelBuilder, Action<PropertyBuilder<long>> configureHistoryId)
     {
+        // Materialize the source list because adding history entities changes the model.
         var sources = modelBuilder.Model.GetEntityTypes()
             .Where(entity => typeof(IAuditing).IsAssignableFrom(entity.ClrType))
             .ToArray();
@@ -19,40 +23,70 @@ internal static class HistoryModel
             BuildHistoryTable(modelBuilder, source, configureHistoryId);
     }
 
+    // Use a dictionary-backed table so adding an audited entity requires no separate history class.
     private static void BuildHistoryTable(ModelBuilder modelBuilder, IMutableEntityType source,
         Action<PropertyBuilder<long>> configureHistoryId)
     {
-        var entityName = source.ClrType.Name;
-        var tableName = HistoryTableNameBuilder(entityName);
-        var sourceTable = SourceTable(source);
-        var key = SourceKey(source);
-        var parentId = key.GetColumnName(sourceTable)!;
+        var tableName = HistoryTableNameBuilder(source.ClrType.Name);
+        var parentId = SourceKey(source).GetColumnName(SourceTable(source))!;
 
         var history = modelBuilder.SharedTypeEntity<Dictionary<string, object>>(tableName)
             .ToTable(tableName, source.GetSchema());
 
-        ConfigureSnapshotColumns(history, source, sourceTable);
+        ConfigureSnapshotColumns(history, source);
+        // Each source ID can have many snapshots, so each history row needs its own key.
         configureHistoryId(history.IndexerProperty<long>(HistoryIdFieldName).ValueGeneratedOnAdd());
         history.HasKey(HistoryIdFieldName);
-        history.IndexerProperty<DateTime>(HistoryCreationDateField);
+        HistoryMetadata.Configure(history);
+        // Support lookups by source ID and return snapshots in history ID order.
         history.HasIndex(parentId, HistoryIdFieldName);
     }
 
+    // Copy the column facets and value converters needed to round-trip mapped values.
     private static void ConfigureSnapshotColumns(EntityTypeBuilder<Dictionary<string, object>> history,
-        IReadOnlyEntityType source, StoreObjectIdentifier table)
+        IReadOnlyEntityType source)
     {
-        foreach (var property in source.GetProperties())
+        foreach (var (property, column) in SnapshotColumns(source))
         {
-            if (property.GetColumnName(table) is { } column)
-                history.IndexerProperty(property.ClrType, column).IsRequired(!property.IsNullable);
+            var snapshot = history.IndexerProperty(property.ClrType, column)
+                .IsRequired(!property.IsNullable)
+                .HasConversion(property.GetValueConverter())
+                .HasColumnType(property.GetColumnType());
+
+            if (property.GetMaxLength() is { } length)
+                snapshot.HasMaxLength(length);
+
+            if (property.IsUnicode() is { } unicode)
+                snapshot.IsUnicode(unicode);
+
+            if (property.GetPrecision() is { } precision)
+            {
+                if (property.GetScale() is { } scale)
+                    snapshot.HasPrecision(precision, scale);
+                else
+                    snapshot.HasPrecision(precision);
+            }
         }
     }
 
+    // Share the same scalar column mapping across model setup, snapshot writes, and history reads.
+    internal static IEnumerable<(IReadOnlyProperty Property, string Column)> SnapshotColumns(IReadOnlyEntityType source)
+    {
+        var table = SourceTable(source);
+        foreach (var property in source.GetProperties())
+        {
+            if (property.GetColumnName(table) is { } column)
+                yield return (property, column);
+        }
+    }
+
+    // Resolve the table and schema because EF column names are specific to their table mapping.
     internal static StoreObjectIdentifier SourceTable(IReadOnlyEntityType source) =>
         StoreObjectIdentifier.Table(source.GetTableName()
             ?? throw new InvalidOperationException($"{source.Name} must map to a table for audit history."),
             source.GetSchema());
 
+    // Require one key column because the history lookup accepts a single source ID.
     internal static IReadOnlyProperty SourceKey(IReadOnlyEntityType source) =>
         source.FindPrimaryKey()?.Properties is [var key] ? key :
             throw new InvalidOperationException($"{source.Name} must have a single-column audit key.");

@@ -64,11 +64,11 @@ public sealed class ProcessController(DbContextProject db) : ControllerBase
         return NoContent();
     }
 
-    [HttpGet("{id:int}/history")]
+    [HttpGet("{id:long}/history")]
     public async Task<ActionResult<ApiResponse<Process[]>>> GetHistory(
-        int id, CancellationToken cancellationToken)
+        long id, CancellationToken cancellationToken)
     {
-        var history = await db.GetHistoryAsync<Process, int>(id, cancellationToken);
+        var history = await db.GetHistoryAsync<Process, long>(id, cancellationToken);
 
         return Ok(ApiResponseFactory.Success(history));
     }
