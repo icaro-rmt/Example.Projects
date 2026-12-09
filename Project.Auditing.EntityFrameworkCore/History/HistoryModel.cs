@@ -42,31 +42,36 @@ internal static class HistoryModel
         history.HasIndex(parentId, HistoryIdFieldName);
     }
 
-    // Copy the column facets and value converters needed to round-trip mapped values.
+    // Create a history column for each mapped source property.
     private static void ConfigureSnapshotColumns(EntityTypeBuilder<Dictionary<string, object>> history,
         IReadOnlyEntityType source)
     {
         foreach (var (property, column) in SnapshotColumns(source))
-        {
-            var snapshot = history.IndexerProperty(property.ClrType, column)
-                .IsRequired(!property.IsNullable)
-                .HasConversion(property.GetValueConverter())
-                .HasColumnType(property.GetColumnType());
+            ConfigureSnapshotColumn(history, property, column);
+    }
 
-            if (property.GetMaxLength() is { } length)
-                snapshot.HasMaxLength(length);
+    // Copy the column facets and value converter needed to round-trip the source value.
+    private static void ConfigureSnapshotColumn(EntityTypeBuilder<Dictionary<string, object>> history,
+        IReadOnlyProperty property, string column)
+    {
+        var snapshot = history.IndexerProperty(property.ClrType, column)
+            .IsRequired(!property.IsNullable)
+            .HasConversion(property.GetValueConverter())
+            .HasColumnType(property.GetColumnType());
 
-            if (property.IsUnicode() is { } unicode)
-                snapshot.IsUnicode(unicode);
+        if (property.GetMaxLength() is { } length)
+            snapshot.HasMaxLength(length);
 
-            if (property.GetPrecision() is { } precision)
-            {
-                if (property.GetScale() is { } scale)
-                    snapshot.HasPrecision(precision, scale);
-                else
-                    snapshot.HasPrecision(precision);
-            }
-        }
+        if (property.IsUnicode() is { } unicode)
+            snapshot.IsUnicode(unicode);
+
+        if (property.GetPrecision() is not { } precision)
+            return;
+
+        if (property.GetScale() is { } scale)
+            snapshot.HasPrecision(precision, scale);
+        else
+            snapshot.HasPrecision(precision);
     }
 
     // Share the same scalar column mapping across model setup, snapshot writes, and history reads.
