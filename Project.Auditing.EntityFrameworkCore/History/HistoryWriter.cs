@@ -6,6 +6,38 @@ namespace Project.Auditing.EntityFrameworkCore.History;
 
 internal static class HistoryWriter
 {
+    internal static int SaveChanges(DbContext context, TimeProvider clock, Func<int> saveChanges)
+    {
+        List<EntityEntry> snapshots = [];
+        try
+        {
+            StageHistory(context, clock, snapshots);
+            return saveChanges();
+        }
+        catch
+        {
+            DetachHistory(snapshots);
+            throw;
+        }
+    }
+
+    internal static async Task<int> SaveChangesAsync(
+        DbContext context, TimeProvider clock, Func<Task<int>> saveChanges, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        List<EntityEntry> snapshots = [];
+        try
+        {
+            StageHistory(context, clock, snapshots);
+            return await saveChanges();
+        }
+        catch
+        {
+            DetachHistory(snapshots);
+            throw;
+        }
+    }
+
     // Capture tracked values under their history column names so EF can persist the snapshot.
     private static Dictionary<string, object> CreateSnapshot(EntityEntry entry, DateTime timestamp)
     {
@@ -25,7 +57,7 @@ internal static class HistoryWriter
     }
 
     // Stage one snapshot per audited change so the same SaveChanges call persists both sets of rows.
-    internal static void StageHistory(DbContext context, TimeProvider clock, List<EntityEntry> snapshots)
+    private static void StageHistory(DbContext context, TimeProvider clock, List<EntityEntry> snapshots)
     {
         // Materialize the changes before adding history entries to the tracker.
         var changes = context.ChangeTracker.Entries<IAuditing>()
@@ -46,7 +78,7 @@ internal static class HistoryWriter
     }
 
     // Remove snapshots from a failed save so a retry can rebuild them from the tracked source entries.
-    internal static void DetachHistory(List<EntityEntry> snapshots)
+    private static void DetachHistory(List<EntityEntry> snapshots)
     {
         foreach (var snapshot in snapshots)
         {

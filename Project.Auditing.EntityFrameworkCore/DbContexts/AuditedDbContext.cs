@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Project.Auditing.EntityFrameworkCore.History;
 
@@ -25,33 +24,14 @@ public abstract class AuditedDbContext(DbContextOptions options, TimeProvider ti
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
-        List<EntityEntry> snapshots = [];
-        try
-        {
-            HistoryWriter.StageHistory(this, timeProvider, snapshots);
-            return base.SaveChanges(acceptAllChangesOnSuccess);
-        }
-        catch
-        {
-            HistoryWriter.DetachHistory(snapshots);
-            throw;
-        }
+        int saveChanges() => base.SaveChanges(acceptAllChangesOnSuccess);
+        return HistoryWriter.SaveChanges(this, timeProvider, saveChanges);
     }
 
-    public override async Task<int> SaveChangesAsync(
-        bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
-        cancellationToken.ThrowIfCancellationRequested();
-        List<EntityEntry> snapshots = [];
-        try
-        {
-            HistoryWriter.StageHistory(this, timeProvider, snapshots);
-            return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
-        }
-        catch
-        {
-            HistoryWriter.DetachHistory(snapshots);
-            throw;
-        }
+       Task<int> saveChangesAsync() => base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        return HistoryWriter.SaveChangesAsync(this, timeProvider, saveChangesAsync,cancellationToken);
     }
+        
 }
